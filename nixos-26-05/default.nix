@@ -28,7 +28,7 @@
       title = "[ m0 ] NixOS ${config.system.nixos.release} · Minimal";
       body = [
         "Built with the #base profile, fork to customize:"
-        "-> https://github.com/machine0-io/nix"
+        "-> https://github.com/machine0-io/images"
       ];
     }
   );

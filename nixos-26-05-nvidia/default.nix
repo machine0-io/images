@@ -22,13 +22,13 @@
       "$ nvidia-smi"
       ""
       "Built with the #gpu profile, fork to customize:"
-      "-> https://github.com/machine0-io/nix"
+      "-> https://github.com/machine0-io/images"
     ];
   };
 
   # Auto-upgrade tracks this image, not nixos-26-05. Normal priority
   # overrides core/nix.nix's mkDefault. (Same pattern as openclaw/hermes.)
-  system.autoUpgrade.flake = "github:machine0-io/nix#nixos-26-05-nvidia";
+  system.autoUpgrade.flake = "github:machine0-io/images#nixos-26-05-nvidia";
 
   # core/nix.nix tunes the nix daemon for 1 GB VMs (max-jobs = 1, cores =
   # 1). GPU droplets start at 8 vCPU / 64 GB — let provisions and nightly

@@ -21,14 +21,14 @@ the other NixOS images start from it, and a build whose base image does not
 exist fails when machine0 reads `machine0.json`.
 
 ```bash
-machine0 images new ubuntu-26-04-loaded --repo 'github:machine0-io/nix?dir=ubuntu-26-04-loaded'
-machine0 images new nixos-26-05 --repo 'github:machine0-io/nix?dir=nixos-26-05'
+machine0 images new ubuntu-26-04-loaded --repo 'github:machine0-io/images?dir=ubuntu-26-04-loaded'
+machine0 images new nixos-26-05 --repo 'github:machine0-io/images?dir=nixos-26-05'
 
 # When nixos-26-05 is READY:
-machine0 images new nixos-26-05-loaded --repo 'github:machine0-io/nix?dir=nixos-26-05-loaded'
-machine0 images new nixos-26-05-hermes --repo 'github:machine0-io/nix?dir=nixos-26-05-hermes'
-machine0 images new nixos-26-05-openclaw --repo 'github:machine0-io/nix?dir=nixos-26-05-openclaw'
-machine0 images new nixos-26-05-nvidia --repo 'github:machine0-io/nix?dir=nixos-26-05-nvidia'
+machine0 images new nixos-26-05-loaded --repo 'github:machine0-io/images?dir=nixos-26-05-loaded'
+machine0 images new nixos-26-05-hermes --repo 'github:machine0-io/images?dir=nixos-26-05-hermes'
+machine0 images new nixos-26-05-openclaw --repo 'github:machine0-io/images?dir=nixos-26-05-openclaw'
+machine0 images new nixos-26-05-nvidia --repo 'github:machine0-io/images?dir=nixos-26-05-nvidia'
 ```
 
 `machine0 images get <image>` shows the status of a build, and
@@ -102,7 +102,7 @@ nixos-26-05 ─┬→ nixos-26-05-loaded ─┬→ nixos-26-05-hermes
 
 A machine made from one of these images upgrades itself each night from the
 flake of this repository, at the output of its image:
-`github:machine0-io/nix#nixos-26-05-loaded` for `nixos-26-05-loaded`
+`github:machine0-io/images#nixos-26-05-loaded` for `nixos-26-05-loaded`
 (`system.autoUpgrade.flake`, in `nixos-26-05/core/nix.nix` and in the
 `default.nix` of each other image). A change merged to `main` therefore
 reaches the machines that exist on their next night, with no new image.
