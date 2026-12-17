@@ -7,7 +7,7 @@ builds it again on each push to `main`. The reference for the file is
 
 | Directory and image | Built from | Builder | What builds it |
 |---|---|---|---|
-| `ubuntu-26-04-loaded` | `ubuntu-26-04` | `small` | The `loaded` Ansible playbook of [machine0-ubuntu](https://github.com/fdmtl/machine0-ubuntu) |
+| `ubuntu-26-04-loaded` | `ubuntu-26-04` | `small` | The `loaded.yml` Ansible playbook of the directory |
 | `nixos-26-05` | nothing: the build writes a disk image file | `large` (Ubuntu) | `nix build` of the directory |
 | `nixos-26-05-loaded` | `nixos-26-05` | `medium` | `nixos-rebuild switch` to the directory |
 | `nixos-26-05-hermes` | `nixos-26-05` | `medium` | `nixos-rebuild switch` to the directory |
@@ -21,14 +21,14 @@ the other NixOS images start from it, and a build whose base image does not
 exist fails when machine0 reads `machine0.json`.
 
 ```bash
-machine0 images new ubuntu-26-04-loaded --repo 'github:machine0-io/images?dir=ubuntu-26-04-loaded'
-machine0 images new nixos-26-05 --repo 'github:machine0-io/images?dir=nixos-26-05'
+machine0 images new ubuntu-26-04-loaded --repo 'github:machine0-io/nix?dir=ubuntu-26-04-loaded'
+machine0 images new nixos-26-05 --repo 'github:machine0-io/nix?dir=nixos-26-05'
 
 # When nixos-26-05 is READY:
-machine0 images new nixos-26-05-loaded --repo 'github:machine0-io/images?dir=nixos-26-05-loaded'
-machine0 images new nixos-26-05-hermes --repo 'github:machine0-io/images?dir=nixos-26-05-hermes'
-machine0 images new nixos-26-05-openclaw --repo 'github:machine0-io/images?dir=nixos-26-05-openclaw'
-machine0 images new nixos-26-05-nvidia --repo 'github:machine0-io/images?dir=nixos-26-05-nvidia'
+machine0 images new nixos-26-05-loaded --repo 'github:machine0-io/nix?dir=nixos-26-05-loaded'
+machine0 images new nixos-26-05-hermes --repo 'github:machine0-io/nix?dir=nixos-26-05-hermes'
+machine0 images new nixos-26-05-openclaw --repo 'github:machine0-io/nix?dir=nixos-26-05-openclaw'
+machine0 images new nixos-26-05-nvidia --repo 'github:machine0-io/nix?dir=nixos-26-05-nvidia'
 ```
 
 `machine0 images get <image>` shows the status of a build, and
@@ -43,27 +43,27 @@ is active.
 
 ## `ubuntu-26-04-loaded`
 
-`build.sh` fetches [machine0-ubuntu](https://github.com/fdmtl/machine0-ubuntu)
-at the commit that it pins, and runs `loaded.yml` on the builder with the
-roles of that repository. To take a newer playbook, move `PLAYBOOK_COMMIT` in
-`build.sh`.
+`build.sh` runs `loaded.yml` on the builder with the roles of `roles/`:
 
-Three things are different from `machine0 provision` with that repository:
+| Role | What it installs |
+|---|---|
+| `01-core-packages` | apt packages, mise and its runtimes, Docker, the GitHub CLI, the AI agents, nix, and the SSH and VM hardening |
+| `02-shell` | zsh, starship and screen for the login user |
+| `03-motd` | The SSH banner |
+| `06-firewall` | The firewall, with port 22 open |
+
+The versions that the roles pin are in `roles/01-core-packages/defaults/main.yml`.
 
 - The playbook runs as `ubuntu`, not as root. The roles install the user
   tools into the home of the user that runs them, and the build command runs
   as root.
-- `loaded.yml` is the file of this directory. It is the one of machine0-ubuntu
-  without the reboot at its end: a build cannot reboot its builder. When the
-  roles or the variables of that file change in machine0-ubuntu, make the
-  same change here.
+- `loaded.yml` has no reboot at its end: a build cannot reboot its builder.
 - `build.sh` ends with a cleanup: it empties the machine id and the logs of
   the builder, so a machine made from the image starts with its own.
 
 ## The NixOS images
 
-The nix code is that of [machine0-io/nix](https://github.com/machine0-io/nix)
-(commit `8b4ab39`), with each profile in the directory of its image:
+Each image has its directory:
 
 ```
 nixos-26-05 ─┬→ nixos-26-05-loaded ─┬→ nixos-26-05-hermes
@@ -101,12 +101,11 @@ nixos-26-05 ─┬→ nixos-26-05-loaded ─┬→ nixos-26-05-hermes
 ### Nightly upgrades
 
 A machine made from one of these images upgrades itself each night from the
-public flake `github:machine0-io/nix` (`system.autoUpgrade` in
-`nixos-26-05/core/nix.nix`), not from this repository: this repository is
-not public, and a machine has no credential for it. A change made only here
-is therefore replaced on a machine by its first nightly upgrade. Make the
-change in machine0-io/nix too, or point `system.autoUpgrade.flake` at this
-repository when it is public.
+flake of this repository, at the output of its image:
+`github:machine0-io/nix#nixos-26-05-loaded` for `nixos-26-05-loaded`
+(`system.autoUpgrade.flake`, in `nixos-26-05/core/nix.nix` and in the
+`default.nix` of each other image). A change merged to `main` therefore
+reaches the machines that exist on their next night, with no new image.
 
 ### Check a change
 

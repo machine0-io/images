@@ -41,11 +41,12 @@
   # not the daemon) doesn't get killed by the kernel OOM-killer.
   zramSwap.enable = true;
 
-  # Automatic security updates. Pinned-by-default to this repo's flake;
-  # forks override via lib.mkForce.
+  # Automatic security updates, from the output of this repo's flake for
+  # this image. An image layered on this one names its own output; forks
+  # override via lib.mkForce.
   system.autoUpgrade = {
     enable = true;
-    flake = lib.mkDefault "github:machine0-io/nix";
+    flake = lib.mkDefault "github:machine0-io/nix#nixos-26-05";
     flags = [
       "--refresh"
       "--no-write-lock-file"

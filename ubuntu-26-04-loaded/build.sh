@@ -1,26 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# The roles come from https://github.com/fdmtl/machine0-ubuntu at this commit.
-# Move the commit to take a newer playbook.
-PLAYBOOK_REPO=https://github.com/fdmtl/machine0-ubuntu
-PLAYBOOK_COMMIT=52002611083fc6e88000a34f1bcf5eadf005c70c
-
 # The roles install the user tools (mise and its runtimes, the agents, the
 # shell files) into the home of the user that runs the playbook. The build
 # command runs as root, so the playbook runs as the login user of the base
-# image, in a directory that this user can read (the clone is root-only).
+# image, from a copy of the playbook that this user can read (the clone is
+# root-only).
 LOGIN_USER=ubuntu
 
 here=$(pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-git init --quiet "$work/playbook"
-git -C "$work/playbook" fetch --quiet --depth 1 "$PLAYBOOK_REPO" "$PLAYBOOK_COMMIT"
-git -C "$work/playbook" checkout --quiet FETCH_HEAD
-# This repository's loaded.yml replaces the one of the playbook repository.
-cp "$here/loaded.yml" "$work/playbook/loaded.yml"
+mkdir "$work/playbook"
+cp -R "$here/loaded.yml" "$here/roles" "$work/playbook/"
 chown -R "$LOGIN_USER:" "$work"
 
 # The mise role checks a key with `gpg --dry-run`. On Ubuntu 26.04 that stops

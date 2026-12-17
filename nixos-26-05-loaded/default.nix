@@ -24,6 +24,11 @@ in
 
   machine0.profile.loaded = true;
 
+  # Auto-upgrade tracks this image, not nixos-26-05. The priority is between
+  # the mkDefault of ../nixos-26-05/core/nix.nix and the normal priority of
+  # an image layered on this one.
+  system.autoUpgrade.flake = lib.mkOverride 900 "github:machine0-io/nix#nixos-26-05-loaded";
+
   environment.etc = {
     "nixos/nixos-26-05-loaded".source = lib.cleanSource ./.;
     "nixos/configuration.nix".text = ''
