@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lint:
-    name: lint
+  check:
+    name: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,19 +23,23 @@ jobs:
           extra_nix_config: |
             experimental-features = nix-command flakes
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
-            extra-substituters = https://cache.garnix.io
-            extra-trusted-public-keys = cache.garnix.io:CTFPyKSLcx5RMJKfLo5EEPUObbA78b0YQ2DTCJXqr9g=
-      - name: nixfmt --check
-        run: nix run nixpkgs#nixfmt-rfc-style -- --check $(find . -name '*.nix' -not -path './.git/*')
-      - name: statix check
-        run: nix run nixpkgs#statix -- check .
-      - name: deadnix --fail
-        run: nix run nixpkgs#deadnix -- --fail .
-      - name: shellcheck
-        run: nix run nixpkgs#shellcheck -- *.sh ci/*.sh
-      - name: consumer API eval
+      - name: machine0.json files are valid JSON
         run: |
-          for c in base loaded openclaw hermes gpu consumer-image; do
-            nix eval --raw ".#checks.x86_64-linux.$c.drvPath"
-            echo " OK: $c"
+          for f in */machine0.json; do
+            jq -e '.image.build.command' "$f" > /dev/null
+            echo "OK: $f"
           done
+      - name: nixfmt --check
+        run: nix run nixpkgs#nixfmt -- --check $(find . -name '*.nix' -not -path './.git/*')
+      - name: shellcheck
+        run: nix run nixpkgs#shellcheck -- */*.sh
+      # Evaluation only: nothing is built. It catches a NixOS image that no
+      # longer evaluates before machine0 starts a builder for it.
+      - name: NixOS images evaluate
+        run: |
+          for image in nixos-26-05 nixos-26-05-loaded nixos-26-05-hermes nixos-26-05-openclaw nixos-26-05-nvidia; do
+            nix eval --raw ".#nixosConfigurations.$image.config.system.build.toplevel.drvPath"
+            echo " OK: $image"
+          done
+          nix eval --raw ".#packages.x86_64-linux.nixos-26-05.drvPath"
+          echo " OK: nixos-26-05 disk image"

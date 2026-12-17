@@ -1,4 +1,4 @@
-# Install-skills-on-init — imported by loaded.nix, so every loaded+ profile has it.
+# Install-skills-on-init — imported by ../default.nix, so every image layered on loaded has it.
 #
 # VMs created with a machine0 profile that carries INSTALL_SKILLS_ON_INIT
 # (comma-separated skill sources, e.g. `machine0-io/skills,vercel-labs/agent-skills`)

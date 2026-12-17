@@ -13,7 +13,7 @@
   ...
 }:
 let
-  overlays = import ../../lib/overlays.nix { inherit nixpkgsUnstable; };
+  overlays = import ../overlays.nix { inherit nixpkgsUnstable; };
 
   # machine0 CLI, packaged from the published npm release. The tarball is a
   # self-contained bundle (no runtime dependencies, no native modules), so no

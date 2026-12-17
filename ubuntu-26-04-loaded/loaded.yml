@@ -1,0 +1,24 @@
+---
+# The loaded.yml of https://github.com/fdmtl/machine0-ubuntu without the
+# reboot at its end: a build cannot reboot its builder, and each machine made
+# from the image boots fresh. build.sh puts this file beside the roles of that
+# repository and runs it as the login user.
+
+- hosts: all
+  gather_facts: true
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+  roles:
+    - role: 01-core-packages
+    - role: 02-shell
+    - role: 03-motd
+      vars:
+        motd_type: message
+        motd_title: "[ m0 ] Ubuntu {{ ansible_facts['distribution_version'] }} · Loaded"
+        motd_body:
+          - "Built with the loaded playbook, fork to customize:"
+          - "-> https://github.com/fdmtl/machine0-ubuntu"
+    - role: 06-firewall
+      vars:
+        firewall_allowed_tcp_ports:
+          - "22"

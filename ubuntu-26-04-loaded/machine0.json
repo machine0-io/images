@@ -1,0 +1,11 @@
+{
+  "$schema": "https://machine0.io/schema/v1/machine0.json",
+  "image": {
+    "description": "Ubuntu 26.04 with Claude Code, Codex, Docker, Node, Python and common dev tools",
+    "build": {
+      "machine": { "image": "ubuntu-26-04", "size": "small" },
+      "install": "apt-get update && apt-get install -y ansible",
+      "command": "./build.sh"
+    }
+  }
+}

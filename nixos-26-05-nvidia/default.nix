@@ -1,5 +1,5 @@
-# GPU profile — base + NVIDIA datacenter userland (hardware/nvidia.nix).
-# No dev stack: GPU boxes are compute-first; fork and layer loaded.nix (or
+# GPU — nixos-26-05 + NVIDIA datacenter userland (./nvidia.nix).
+# No dev stack: GPU boxes are compute-first; layer ../nixos-26-05-loaded (or
 # your own module) if you want the tooling. Caveat when layering loaded:
 # its rootless Docker exports DOCKER_HOST to the per-user socket, which
 # shadows the rootful GPU daemon `--gpus all` relies on — disable
@@ -8,14 +8,14 @@
 { config, lib, ... }:
 {
   imports = [
-    ./base.nix
-    ../hardware/nvidia.nix
+    ../nixos-26-05
+    ./nvidia.nix
   ];
 
   # Normal priority (100) overrides base's mkDefault (1000). Driver version
-  # is derived from the actual pin in hardware/nvidia.nix so the banner
+  # is derived from the actual pin in ./nvidia.nix so the banner
   # can't drift when the dc branch attr moves on a nixpkgs bump.
-  machine0.motd.text = import ../../lib/mkMotd.nix {
+  machine0.motd.text = import ../nixos-26-05/lib/mkMotd.nix {
     title = "[ m0 ] NixOS ${config.system.nixos.release} · GPU";
     body = [
       "# NVIDIA dc driver ${config.hardware.nvidia.package.version} · CUDA via containers (--gpus all)"
@@ -26,7 +26,7 @@
     ];
   };
 
-  # Auto-upgrade tracks the gpu profile, not the default. Normal priority
+  # Auto-upgrade tracks the gpu profile of that flake, not the default. Normal priority
   # overrides core/nix.nix's mkDefault. (Same pattern as openclaw/hermes.)
   system.autoUpgrade.flake = "github:machine0-io/nix#gpu";
 
@@ -36,13 +36,15 @@
   nix.settings.max-jobs = lib.mkForce "auto";
   nix.settings.cores = lib.mkForce 0;
 
-  # core/system.nix bakes /etc/nixos/configuration.nix for base/loaded
-  # only; without this override a non-flake `nixos-rebuild` on a GPU VM
-  # would rebuild as plain base and silently drop the NVIDIA stack.
-  environment.etc."nixos/configuration.nix".text = lib.mkForce ''
-    { ... }:
-    {
-      imports = [ /etc/nixos/modules/profiles/gpu.nix ];
-    }
-  '';
+  # Without this a non-flake `nixos-rebuild` on a GPU VM would rebuild as
+  # plain nixos-26-05 and silently drop the NVIDIA stack.
+  environment.etc = {
+    "nixos/nixos-26-05-nvidia".source = lib.cleanSource ./.;
+    "nixos/configuration.nix".text = ''
+      { ... }:
+      {
+        imports = [ /etc/nixos/nixos-26-05-nvidia ];
+      }
+    '';
+  };
 }

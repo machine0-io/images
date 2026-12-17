@@ -1,0 +1,11 @@
+{
+  "$schema": "https://machine0.io/schema/v1/machine0.json",
+  "image": {
+    "description": "NixOS 26.05 with the NVIDIA datacenter driver and GPU containers. GPU VMs only",
+    "gpu": true,
+    "build": {
+      "machine": { "image": "nixos-26-05", "size": "medium" },
+      "command": "nixos-rebuild switch --flake ..#nixos-26-05-nvidia"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://machine0.io/schema/v1/machine0.json",
+  "image": {
+    "description": "NixOS 26.05 loaded with the OpenClaw CLI and Playwright browsers",
+    "build": {
+      "machine": { "image": "nixos-26-05", "size": "medium" },
+      "command": "nixos-rebuild switch --flake ..#nixos-26-05-openclaw"
+    }
+  }
+}
