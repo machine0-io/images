@@ -46,7 +46,7 @@
   # override via lib.mkForce.
   system.autoUpgrade = {
     enable = true;
-    flake = lib.mkDefault "github:machine0-io/nix#nixos-26-05";
+    flake = lib.mkDefault "github:machine0-io/images#nixos-26-05";
     flags = [
       "--refresh"
       "--no-write-lock-file"

@@ -38,12 +38,12 @@ in
         "$ hermes gateway start"
         ""
         "Built with the #hermes profile, fork to customize:"
-        "-> https://github.com/machine0-io/nix"
+        "-> https://github.com/machine0-io/images"
       ];
     }
   );
 
   # Auto-upgrade tracks this image, not nixos-26-05-loaded. Normal priority
   # overrides the one that nixos-26-05-loaded sets.
-  system.autoUpgrade.flake = "github:machine0-io/nix#nixos-26-05-hermes";
+  system.autoUpgrade.flake = "github:machine0-io/images#nixos-26-05-hermes";
 }

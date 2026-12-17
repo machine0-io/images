@@ -16,7 +16,7 @@
         motd_title: "[ m0 ] Ubuntu {{ ansible_facts['distribution_version'] }} · Loaded"
         motd_body:
           - "Built with the loaded playbook, fork to customize:"
-          - "-> https://github.com/machine0-io/nix"
+          - "-> https://github.com/machine0-io/images"
     - role: 06-firewall
       vars:
         firewall_allowed_tcp_ports:
