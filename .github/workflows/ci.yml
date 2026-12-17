@@ -33,6 +33,10 @@ jobs:
         run: nix run nixpkgs#nixfmt -- --check $(find . -name '*.nix' -not -path './.git/*')
       - name: shellcheck
         run: nix run nixpkgs#shellcheck -- */*.sh
+      # Syntax only: it catches a role or a task file that loaded.yml no longer
+      # finds. Nothing runs.
+      - name: Ubuntu playbook parses
+        run: nix shell nixpkgs#ansible -c ansible-playbook --syntax-check --inventory localhost, ubuntu-26-04-loaded/loaded.yml
       # Evaluation only: nothing is built. It catches a NixOS image that no
       # longer evaluates before machine0 starts a builder for it.
       - name: NixOS images evaluate

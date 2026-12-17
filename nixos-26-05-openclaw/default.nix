@@ -1,7 +1,6 @@
 # OpenClaw — nixos-26-05-loaded + the OpenClaw CLI from nix-openclaw.
 #
-# Mirrors the spirit of fdmtl/machine0-ubuntu's openclaw.yml: install the
-# `openclaw` CLI and tell the user, via MOTD, to run
+# Installs the `openclaw` CLI and tells the user, via MOTD, to run
 # `openclaw onboard --install-daemon` to start the interactive onboarding.
 # We do not pre-enable services.openclaw-gateway — onboarding is what wires
 # secrets/identity, and it should remain user-driven.
@@ -38,7 +37,7 @@ in
     }
   );
 
-  # Auto-upgrade tracks the openclaw profile, not the default (loaded).
-  # Normal priority overrides core/nix.nix's mkDefault.
-  system.autoUpgrade.flake = "github:machine0-io/nix#openclaw";
+  # Auto-upgrade tracks this image, not nixos-26-05-loaded. Normal priority
+  # overrides the one that nixos-26-05-loaded sets.
+  system.autoUpgrade.flake = "github:machine0-io/nix#nixos-26-05-openclaw";
 }

@@ -1,0 +1,81 @@
+---
+- name: Install zsh packages
+  become: true
+  ansible.builtin.apt:
+    name:
+      - zsh
+      - powerline
+      - fonts-powerline
+      - eza
+      - chafa
+      - zoxide
+      - zsh-autosuggestions
+      - zsh-syntax-highlighting
+    state: present
+
+- name: Check if starship is installed
+  ansible.builtin.command: which starship
+  register: starship_check
+  changed_when: false
+  failed_when: false
+
+# Checksums from https://github.com/starship/starship/releases/tag/v1.28.0
+- name: Install starship if not present
+  when: starship_check.rc != 0
+  block:
+    - name: Set starship arch variables
+      ansible.builtin.set_fact:
+        starship_arch_map:
+          x86_64:
+            asset: "starship-x86_64-unknown-linux-gnu.tar.gz"
+            checksum: "sha256:354eb37cf2e7ccbaead900d07e7b2f20e3e981ad0b2e6ea1390572fc5cb1d136"
+          aarch64:
+            asset: "starship-aarch64-unknown-linux-musl.tar.gz"
+            checksum: "sha256:d29296faadd11db877086492dca0a3e8bb042ddaf9c3501323102a35ea20a499"
+
+    - name: Download starship binary
+      become: true
+      ansible.builtin.get_url:
+        url: "https://github.com/starship/starship/releases/download/v1.28.0/{{ starship_arch_map[ansible_facts['architecture']].asset }}"
+        dest: /tmp/starship.tar.gz
+        checksum: "{{ starship_arch_map[ansible_facts['architecture']].checksum }}"
+        mode: "0644"
+
+    - name: Extract and install starship
+      become: true
+      ansible.builtin.unarchive:
+        src: /tmp/starship.tar.gz
+        dest: /usr/local/bin
+        remote_src: true
+        include:
+          - starship
+  always:
+    - name: Clean up starship temporary archive
+      become: true
+      ansible.builtin.file:
+        path: /tmp/starship.tar.gz
+        state: absent
+
+- name: Set user shell to zsh
+  become: true
+  ansible.builtin.user:
+    name: "{{ ansible_user }}"
+    shell: /bin/zsh
+
+- name: Copy zsh init script
+  ansible.builtin.copy:
+    src: init.zsh
+    dest: "{{ ansible_facts['env']['HOME'] }}/.zshrc"
+    mode: "0644"
+
+- name: Create starship config directory
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.config/starship"
+    state: directory
+    mode: "0755"
+
+- name: Copy starship config
+  ansible.builtin.copy:
+    src: starship.toml
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/starship/starship.toml"
+    mode: "0644"

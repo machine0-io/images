@@ -43,7 +43,7 @@ in
     }
   );
 
-  # Auto-upgrade tracks the hermes profile, not the default (loaded).
-  # Normal priority overrides core/nix.nix's mkDefault.
-  system.autoUpgrade.flake = "github:machine0-io/nix#hermes";
+  # Auto-upgrade tracks this image, not nixos-26-05-loaded. Normal priority
+  # overrides the one that nixos-26-05-loaded sets.
+  system.autoUpgrade.flake = "github:machine0-io/nix#nixos-26-05-hermes";
 }
