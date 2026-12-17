@@ -67,7 +67,7 @@ in
   nixpkgs.config.nvidia.acceptLicense = true;
 
   # Declare the image as a GPU image (see machine0.image.gpu in
-  # ../machine0.nix): it carries the NVIDIA userland and is meant for GPU
+  # ../nixos-26-05/machine0.nix): it carries the NVIDIA userland and is meant for GPU
   # sizes.
   machine0.image.gpu = true;
 

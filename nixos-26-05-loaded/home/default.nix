@@ -1,5 +1,5 @@
 # Home Manager hook-up. Imports the HM NixOS module from the flake input
-# (passed via `homeManager` specialArg by lib/mksystem.nix), pins it to
+# (passed via `homeManager` specialArg by flake.nix), pins it to
 # the system's nixpkgs, and points it at the per-user config in
 # ./nix-user.nix.
 #

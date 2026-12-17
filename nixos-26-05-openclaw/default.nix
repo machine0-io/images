@@ -1,4 +1,4 @@
-# OpenClaw profile — loaded + the OpenClaw CLI from nix-openclaw.
+# OpenClaw — nixos-26-05-loaded + the OpenClaw CLI from nix-openclaw.
 #
 # Mirrors the spirit of fdmtl/machine0-ubuntu's openclaw.yml: install the
 # `openclaw` CLI and tell the user, via MOTD, to run
@@ -18,15 +18,15 @@ let
 in
 {
   imports = [
-    ./loaded.nix
-    ../development/playwright-mcp.nix
+    ../nixos-26-05-loaded
+    ../nixos-26-05-loaded/development/playwright-mcp.nix
   ];
 
   environment.systemPackages = [ openclawPkg ];
 
-  # mkForce (50) overrides loaded.nix's normal priority (100).
+  # mkForce (50) overrides nixos-26-05-loaded's normal priority (100).
   machine0.motd.text = lib.mkForce (
-    import ../../lib/mkMotd.nix {
+    import ../nixos-26-05/lib/mkMotd.nix {
       title = "[ m0 ] NixOS ${config.system.nixos.release} · OpenClaw 🦞";
       body = [
         "# Start onboarding (~60s on first run):"

@@ -1,4 +1,4 @@
-# Clone-repos-on-init — imported by loaded.nix, so every loaded+ profile has it.
+# Clone-repos-on-init — imported by ../default.nix, so every image layered on loaded has it.
 #
 # VMs created with a machine0 profile that carries CLONE_REPOS_ON_INIT
 # (comma-separated `owner/repo` slugs or full git URLs, e.g.

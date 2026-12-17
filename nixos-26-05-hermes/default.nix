@@ -1,4 +1,4 @@
-# Hermes profile — loaded + the Hermes Agent CLI from NousResearch/hermes-agent.
+# Hermes — nixos-26-05-loaded + the Hermes Agent CLI from NousResearch/hermes-agent.
 #
 # Installs the `hermes` CLI. MOTD points the user at `hermes setup`
 # (interactive wizard) and the messaging-gateway flow. We do not
@@ -17,16 +17,16 @@ let
 in
 {
   imports = [
-    ./loaded.nix
-    ../development/playwright-mcp.nix
+    ../nixos-26-05-loaded
+    ../nixos-26-05-loaded/development/playwright-mcp.nix
     inputs.hermes-agent.nixosModules.default
   ];
 
   environment.systemPackages = [ hermesPkg ];
 
-  # mkForce (50) overrides loaded.nix's normal priority (100).
+  # mkForce (50) overrides nixos-26-05-loaded's normal priority (100).
   machine0.motd.text = lib.mkForce (
-    import ../../lib/mkMotd.nix {
+    import ../nixos-26-05/lib/mkMotd.nix {
       title = "[ m0 ] NixOS ${config.system.nixos.release} · Hermes Agent ☤";
       body = [
         "# Quick start:"

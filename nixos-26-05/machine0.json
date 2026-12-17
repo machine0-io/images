@@ -1,0 +1,14 @@
+{
+  "$schema": "https://machine0.io/schema/v1/machine0.json",
+  "image": {
+    "description": "NixOS 26.05, minimal: hardened SSH, fail2ban and basic CLI tools",
+    "distribution": "nixos",
+    "sshUser": "nix",
+    "build": {
+      "machine": { "image": "ubuntu-26-04", "size": "large" },
+      "install": "curl -L https://nixos.org/nix/install | sh -s -- --daemon",
+      "command": ". /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh && nix --extra-experimental-features 'nix-command flakes' build ..#nixos-26-05 && cp result/*.qcow2.gz image.qcow2.gz",
+      "output": "image.qcow2.gz"
+    }
+  }
+}
