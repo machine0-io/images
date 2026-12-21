@@ -8,8 +8,8 @@
 # endpoint answered HTTP 200 to a curl on the same box using the key from
 # /home/nix/.ssh/environment. The two keys had diverged:
 #
-#   /home/nix/.ssh/environment   MACHINE0_API_KEY=OJCVkivC...  → 200
-#   /var/lib/hermes/.hermes/.env MACHINE0_API_KEY=NiIfvvGP...  → 503
+#   /home/nix/.ssh/environment   MACHINE0_API_KEY=<current key>  → 200
+#   /var/lib/hermes/.hermes/.env MACHINE0_API_KEY=<revoked key>  → 503
 #
 # MACHINE0_API_KEY is NOT a stored variable on the "hermes" profile
 # (`machine0 env ls -p hermes` doesn't list it) — machine0 mints a fresh one
