@@ -86,7 +86,8 @@ nixos-26-05 ─┬→ nixos-26-05-loaded ─┬→ nixos-26-05-hermes
 ### How each one is built
 
 - `nixos-26-05` needs no NixOS image to start from. Its builder is Ubuntu:
-  the install command installs nix, the build command builds
+  the install command installs nix from the Ubuntu archive (`nix-bin`, with
+  apt), the build command builds
   `result/*.qcow2.gz`, and machine0 imports that file
   (`image.build.output`). The login user is `nix` (`"sshUser": "nix"`). The
   minimum disk of the image comes from the file, so it starts on every size.
