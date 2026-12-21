@@ -14,6 +14,13 @@
 #   ./yc.nix           — the `yc` (Bookface) CLI
 #   ./grok.nix         — the `grok` (xAI) CLI
 #
+# TRUST MODEL: the agent owns this VM, root included. It runs as the login
+# user with command approvals off, and `nix` has passwordless sudo, so
+# anyone who can message the bot can do anything on the machine. Keep
+# nothing on it that the agent must not read, change or destroy, and put
+# only credentials in its machine0 profile that it may use. The boundary is
+# the VM, not anything inside it. See "Service identity" below for why.
+#
 # Design goal: declare EVERYTHING here except secret values. The interactive
 # `hermes setup` / `hermes gateway setup` wizards write state outside this
 # repo (~/.hermes/config.yaml, ad-hoc installs) that a rebuild can't see
@@ -114,11 +121,18 @@ in
     # creation block is guarded on this flag (hermes-agent's
     # nix/nixosModules.nix:557).
     #
-    # This does NOT hand the agent root, despite `nix` holding
-    # `(ALL) SETENV: NOPASSWD: ALL`: upstream's unit sets
-    # NoNewPrivileges = true, which neuters setuid binaries for the service
-    # and every process it spawns, so `sudo` from the agent's terminal tool
-    # fails outright regardless of sudoers.
+    # This DOES hand the agent root, and that is accepted: the VM is treated
+    # as fully owned by the agent (see TRUST MODEL in the file header).
+    # `nix` holds `(ALL) SETENV: NOPASSWD: ALL`. Upstream's unit sets
+    # NoNewPrivileges = true, so a direct `sudo` from the agent's terminal
+    # tool fails — but that covers only the service's own process tree and
+    # is NOT a boundary. The agent can write anywhere in /home/nix
+    # (ReadWritePaths below), so it can reach a process outside the unit
+    # that sudo works in: add a key to ~/.ssh/authorized_keys and
+    # `ssh nix@localhost`, edit a shell rc file that the next login runs, or
+    # start a unit in the user's systemd manager. Closing one of these routes
+    # leaves the others; the real fix would be a separate service account,
+    # which is what this section explains the move away from.
     user = "nix";
     group = "users";
     createUser = false;
@@ -218,15 +232,13 @@ in
     # cron branching, so it covers gateway turns and cron runs alike and
     # `approvals.cron_mode` becomes moot.
     #
-    # This is deliberately NOT unlimited power:
-    #   - detect_hardline_command() still fires unconditionally, ahead of
-    #     the yolo/mode=off bypass — `rm -rf /`, mkfs, dd to a raw device,
-    #     shutdown/reboot, fork bombs and `kill -1` stay blocked outright,
-    #     and no session-level setting can lift that.
-    #   - The service unit sets NoNewPrivileges = true, so `sudo` fails for
-    #     the agent and everything it spawns regardless of `nix`'s sudoers
-    #     entry (see the service-identity note above). The blast radius is
-    #     what the `nix` user can already touch.
+    # What still holds with it off is a guard against accidents, not a
+    # security boundary: detect_hardline_command() fires unconditionally,
+    # ahead of the yolo/mode=off bypass, so a literal `rm -rf /`, mkfs, dd to
+    # a raw device, shutdown/reboot, fork bomb or `kill -1` is refused. It
+    # matches command text, so it does not stop an agent that means to do
+    # one of these. The blast radius is the whole VM, root included (see
+    # TRUST MODEL in the file header).
     #
     # Written as a quoted Nix string on purpose: YAML 1.1 parses a bare
     # `off` as boolean false. hermes-agent works around that anyway

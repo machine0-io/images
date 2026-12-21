@@ -73,9 +73,16 @@ let
 
     ${pkgs.coreutils}/bin/cat ${staticEnv} > "$tmp"
     for f in ${lib.escapeShellArgs cfg.environmentFiles}; do
-      # -s, not -f: a momentarily empty/truncated env file mid-deploy would
-      # otherwise rewrite .env without any credentials at all.
-      [ -s "$f" ] || continue
+      # A missing or empty env file is a deploy caught halfway (the file is
+      # truncated before it is written). Stop here and leave .env as it is:
+      # to skip the file and go on would install a .env with no credentials
+      # and restart the gateway on it. The write that completes the deploy
+      # modifies the file again, which starts this unit again.
+      # -s, not -f, so that an empty file counts as missing.
+      if [ ! -s "$f" ]; then
+        ${pkgs.coreutils}/bin/echo "$f is missing or empty — .env left as it is"
+        exit 0
+      fi
       ${pkgs.coreutils}/bin/echo "" >> "$tmp"
       ${pkgs.coreutils}/bin/cat "$f" >> "$tmp"
     done

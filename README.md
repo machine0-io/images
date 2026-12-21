@@ -115,6 +115,13 @@ Telegram and Slack, which starts on boot as the `nix` user. It came from the
 - The dev stack, the banner and the Playwright browsers come from
   `nixos-26-05-loaded` and `nixos-26-05`. The `hermes` CLI and the service
   module come from the `hermes-agent` input of `flake.nix`.
+- **The agent owns the VM, root included.** It runs as the login user with
+  command approvals off, and `nix` has `sudo` with no password. Anyone who
+  can message the bot can do anything on the machine. `NoNewPrivileges` on
+  the service stops a direct `sudo`, but it is not a boundary: the agent can
+  write to `/home/nix`, and from there it can get a session where `sudo`
+  works. Keep nothing on the machine that the agent must not read or
+  destroy, and put only credentials in the profile that it may use.
 - No secret is in the repository. The credentials are the variables of the
   machine0 profile `hermes`: `machine0 profiles deploy m0-agent-brain -p hermes`.
   Do not run two machines on this profile at the same time: they share the
