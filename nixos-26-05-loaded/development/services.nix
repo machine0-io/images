@@ -1,6 +1,6 @@
 # Development services — rootless Docker, npm with a user-writable global
-# prefix, and the firewall ports / sysctl needed for an HTTP/HTTPS workload
-# VM.
+# prefix, and an option (off by default) for the firewall ports / sysctl
+# that an HTTP/HTTPS workload VM needs.
 {
   config,
   lib,
@@ -13,11 +13,11 @@ in
 {
   options.machine0.webPorts.enable = lib.mkOption {
     type = lib.types.bool;
-    default = true;
+    default = false;
     description = ''
       Whether TCP 80 and 443 are open in the firewall, and whether a process
-      without privilege can bind ports from 80 up. An image that serves no
-      HTTP sets this to false.
+      without privilege can bind ports from 80 up. Off by default: an image
+      opens only SSH until its configuration sets this to true.
     '';
   };
 
@@ -42,16 +42,17 @@ in
       PATH = [ "$HOME/.npm/bin" ];
     };
 
-    # HTTP/HTTPS in addition to the SSH port from core/networking.nix.
-    # NixOS list-types merge by concatenation, no mkForce needed.
-    # Off when machine0.webPorts.enable is false.
+    # HTTP/HTTPS in addition to the SSH port from core/networking.nix, only
+    # when machine0.webPorts.enable is true. NixOS list-types merge by
+    # concatenation, no mkForce needed.
     networking.firewall.allowedTCPPorts = lib.mkIf webPorts [
       80
       443
     ];
 
     # Let rootless Docker (and any other unprivileged process) bind 80/443
-    # directly. Without this, rootlesskit refuses with EACCES on ports < 1024.
+    # directly, under the same option. Without this, rootlesskit refuses
+    # with EACCES on ports < 1024.
     boot.kernel.sysctl."net.ipv4.ip_unprivileged_port_start" = lib.mkIf webPorts 80;
   };
 }

@@ -96,9 +96,8 @@ in
   system.autoUpgrade.flake = "github:machine0-io/images#nixos-26-05-hermes";
 
   # The gateway makes outgoing connections only (Telegram, Slack, the model,
-  # MCP servers). Keep 80 and 443 closed, and ports below 1024 privileged:
-  # without this, anything the agent starts on 80 or 443 is on the internet.
-  machine0.webPorts.enable = false;
+  # MCP servers). Do not set machine0.webPorts.enable here: with 80 and 443
+  # open, anything the agent starts on them is on the internet.
 
   services.hermes-agent = {
     enable = true;

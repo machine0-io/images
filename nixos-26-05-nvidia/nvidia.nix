@@ -140,7 +140,7 @@ in
   # Boundary note: rootful dockerd programs its own iptables chains, so
   # `docker run -p` published ports bypass the NixOS firewall (base's
   # SSH-only posture) and are world-reachable. Deliberate: GPU boxes serve
-  # models; single-tenant VMs, same permissive posture as loaded's 80/443.
+  # models, on single-tenant VMs.
   virtualisation.docker.enable = true;
   users.users.nix.extraGroups = [ "docker" ];
 

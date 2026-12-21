@@ -87,6 +87,10 @@ nixos-26-05 ─┬→ nixos-26-05-loaded ─┬→ nixos-26-05-hermes
   user, and the machine0 platform module (`machine0.nix`), which installs the
   SSH keys of a machine on its first boot. `image.nix` writes the disk image
   file.
+- The firewall of every NixOS image opens SSH only. `nixos-26-05-loaded` and
+  the images layered on it have an option for a machine that serves HTTP:
+  `machine0.webPorts.enable = true` opens TCP 80 and 443, and lets a process
+  without privilege (rootless Docker) bind them.
 
 ### How each one is built
 
@@ -134,9 +138,8 @@ Telegram and Slack, which starts on boot as the `nix` user. It came from the
   Telegram and Slack bot tokens.
 - The configuration is in nix only: `hermes setup`, `hermes model` and
   `hermes config set` refuse on this image.
-- Ports 80 and 443 are closed (`machine0.webPorts.enable = false`): the
-  gateway makes outgoing connections only. `nixos-26-05-loaded` and
-  `nixos-26-05-openclaw` keep them open.
+- The gateway makes outgoing connections only, so the image leaves
+  `machine0.webPorts.enable` off.
 
 ### Nightly upgrades
 
