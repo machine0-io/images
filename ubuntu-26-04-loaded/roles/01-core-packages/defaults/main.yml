@@ -1,4 +1,4 @@
 ---
-claude_code_version: "2.1.346"
-codex_version: "0.177.4"
-machine0_version: "1.0.218"
+# Where the agent CLIs are installed. Their versions are in
+# files/agents/package.json. ~/.zshrc (role 02-shell) has the same path.
+agents_dir: "{{ ansible_facts['env']['HOME'] }}/.local/share/machine0/agents"

@@ -10,6 +10,38 @@
   community.general.ufw:
     state: reset
 
+# Docker writes its own iptables rules for a published port (`docker run -p`),
+# and they are read before the rules of UFW: without this block the port is
+# open to the internet while `ufw status` shows it closed. Docker sends each
+# forwarded packet through the DOCKER-USER chain first, so the policy goes
+# there:
+#   - answers to connections that exist pass,
+#   - what `ufw route allow` permits passes (ufw-user-forward),
+#   - packets from private addresses pass: the containers themselves, and
+#     the private network of the machine,
+#   - everything else, which is a new connection from a public address to a
+#     published port, is dropped.
+# To open a published port:
+#   sudo ufw route allow proto tcp from any to any port <container port>
+# After `ufw reset` above, because a reset puts back the default after.rules.
+- name: Apply the firewall to ports that Docker publishes
+  become: true
+  ansible.builtin.blockinfile:
+    path: /etc/ufw/after.rules
+    marker: "# {mark} MACHINE0 DOCKER-USER"
+    insertafter: EOF
+    block: |
+      *filter
+      :ufw-user-forward - [0:0]
+      :DOCKER-USER - [0:0]
+      -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+      -A DOCKER-USER -j ufw-user-forward
+      -A DOCKER-USER -s 10.0.0.0/8 -j RETURN
+      -A DOCKER-USER -s 172.16.0.0/12 -j RETURN
+      -A DOCKER-USER -s 192.168.0.0/16 -j RETURN
+      -A DOCKER-USER -j DROP
+      COMMIT
+
 - name: Allow configured TCP ports
   become: true
   community.general.ufw:

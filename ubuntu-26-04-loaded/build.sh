@@ -10,15 +10,27 @@ LOGIN_USER=ubuntu
 
 here=$(pwd)
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+
+# The builder has 1 GB of memory and no swap. The install of the agent CLIs
+# (npm ci, about 600 MB at its peak) does not fit beside the playbook, and
+# the kernel stops it. The swap file is for the build only: it is removed on
+# every exit, so it is not in the image.
+swap=/swapfile.build
+cleanup() {
+  rm -rf "$work"
+  swapoff "$swap" 2> /dev/null || true
+  rm -f "$swap"
+}
+trap cleanup EXIT
+
+fallocate -l 2G "$swap"
+chmod 600 "$swap"
+mkswap "$swap" > /dev/null
+swapon "$swap"
 
 mkdir "$work/playbook"
 cp -R "$here/loaded.yml" "$here/roles" "$work/playbook/"
 chown -R "$LOGIN_USER:" "$work"
-
-# The mise role checks a key with `gpg --dry-run`. On Ubuntu 26.04 that stops
-# when the user has no ~/.gnupg, and a dry run does not make one.
-install -d -m 700 -o "$LOGIN_USER" -g "$LOGIN_USER" "/home/$LOGIN_USER/.gnupg"
 
 cd "$work/playbook"
 sudo -u "$LOGIN_USER" -H ansible-playbook \

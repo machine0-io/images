@@ -50,14 +50,19 @@ is active.
 | `01-core-packages` | apt packages, mise and its runtimes, Docker, the GitHub CLI, the AI agents, nix, and the SSH and VM hardening |
 | `02-shell` | zsh, starship and screen for the login user |
 | `03-motd` | The SSH banner |
-| `06-firewall` | The firewall, with port 22 open |
+| `06-firewall` | The firewall, with port 22 open, also for the ports that Docker publishes |
 
-The versions that the roles pin are in `roles/01-core-packages/defaults/main.yml`.
+The agent CLIs (Claude Code, Codex, the machine0 CLI) are the npm project in
+`roles/01-core-packages/files/agents`: `package.json` has their versions, and
+`package-lock.json` pins each package and its dependencies by hash.
 
 - The playbook runs as `ubuntu`, not as root. The roles install the user
   tools into the home of the user that runs them, and the build command runs
   as root.
 - `loaded.yml` has no reboot at its end: a build cannot reboot its builder.
+- A port that a container publishes (`docker run -p`) is closed from the
+  internet until the firewall allows it:
+  `sudo ufw route allow proto tcp from any to any port <container port>`.
 - `build.sh` ends with a cleanup: it empties the machine id and the logs of
   the builder, so a machine made from the image starts with its own.
 
@@ -129,6 +134,9 @@ Telegram and Slack, which starts on boot as the `nix` user. It came from the
   Telegram and Slack bot tokens.
 - The configuration is in nix only: `hermes setup`, `hermes model` and
   `hermes config set` refuse on this image.
+- Ports 80 and 443 are closed (`machine0.webPorts.enable = false`): the
+  gateway makes outgoing connections only. `nixos-26-05-loaded` and
+  `nixos-26-05-openclaw` keep them open.
 
 ### Nightly upgrades
 

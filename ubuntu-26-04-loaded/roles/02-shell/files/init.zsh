@@ -197,6 +197,14 @@ if [[ "$IS_LINUX" == true ]]; then
 fi
 
 #
+# Agent CLIs of the image (claude, codex, machine0), installed from a lockfile
+# by the 01-core-packages role. mise puts its own directories before this
+# one, so a later `npm install -g` of the same CLI wins.
+#
+[[ -d "$HOME/.local/share/machine0/agents/node_modules/.bin" ]] &&
+  path=("$HOME/.local/share/machine0/agents/node_modules/.bin" $path)
+
+#
 # Tools
 #
 command -v mise &>/dev/null && eval "$(mise activate zsh)"

@@ -203,6 +203,9 @@ in
           exit 0
         fi
         umask 077
+        # The payload holds credentials. Remove it on every exit: under
+        # `set -e` a payload that fails stops the unit before the rm below.
+        trap 'rm -f "$STATE_DIRECTORY/inject.sh"' EXIT
         jq -r '.user_data // ""' ${metadataFile} \
           | sed -n '/^# machine0-inject-begin$/,/^# machine0-inject-end$/p' \
           | sed -e '/^# machine0-inject-/d' -e 's/^# //' \
