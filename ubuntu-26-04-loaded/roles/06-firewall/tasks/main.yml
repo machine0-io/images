@@ -42,6 +42,29 @@
       -A DOCKER-USER -j DROP
       COMMIT
 
+# The same policy for IPv6. Docker has a DOCKER-USER chain of its own there,
+# and uses it for a container on a network with IPv6. The private sources
+# are the unique local addresses (what Docker gives such a network when no
+# subnet is named) and the link-local addresses. A network with a public
+# IPv6 subnet needs `ufw route allow from <subnet>` for its containers to
+# reach the internet.
+- name: Apply the firewall to ports that Docker publishes over IPv6
+  become: true
+  ansible.builtin.blockinfile:
+    path: /etc/ufw/after6.rules
+    marker: "# {mark} MACHINE0 DOCKER-USER"
+    insertafter: EOF
+    block: |
+      *filter
+      :ufw6-user-forward - [0:0]
+      :DOCKER-USER - [0:0]
+      -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+      -A DOCKER-USER -j ufw6-user-forward
+      -A DOCKER-USER -s fc00::/7 -j RETURN
+      -A DOCKER-USER -s fe80::/10 -j RETURN
+      -A DOCKER-USER -j DROP
+      COMMIT
+
 - name: Allow configured TCP ports
   become: true
   community.general.ufw:
