@@ -10,7 +10,7 @@ builds it again on each push to `main`. The reference for the file is
 | `ubuntu-26-04-loaded` | `ubuntu-26-04` | `small` | The `loaded.yml` Ansible playbook of the directory |
 | `nixos-26-05` | nothing: the build writes a disk image file | `large` (Ubuntu) | `nix build` of the directory |
 | `nixos-26-05-loaded` | `nixos-26-05` | `medium` | `nixos-rebuild switch` to the directory |
-| `nixos-26-05-hermes` | `nixos-26-05` | `medium` | `nixos-rebuild switch` to the directory |
+| `nixos-26-05-hermes` | `nixos-26-05` | `large` | `nixos-rebuild switch` to the directory |
 | `nixos-26-05-openclaw` | `nixos-26-05` | `medium` | `nixos-rebuild switch` to the directory |
 | `nixos-26-05-nvidia` | `nixos-26-05` | `medium` | `nixos-rebuild switch` to the directory |
 
@@ -103,7 +103,9 @@ nixos-26-05 ─┬→ nixos-26-05-loaded ─┬→ nixos-26-05-hermes
 - The other four start a builder from `nixos-26-05`, switch it to their
   directory, and machine0 makes a snapshot of the builder. The disk of the
   builder becomes the minimum disk of the image: built on `medium`, they
-  start on VMs with a disk of 60 GB or more.
+  start on VMs with a disk of 60 GB or more. `nixos-26-05-hermes` is built
+  on `large`, because its build needs more than the 2 GB of memory of
+  `medium`, so it starts on VMs with a disk of 80 GB or more.
 - `nixos-26-05-nvidia` has `"gpu": true`, which marks the image as
   GPU-compatible. Its builder has no GPU: the driver-dependent units are
   skipped there.
