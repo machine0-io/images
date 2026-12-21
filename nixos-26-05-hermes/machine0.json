@@ -3,7 +3,7 @@
   "image": {
     "description": "Hermes Gateway on NixOS 26.05",
     "build": {
-      "machine": { "image": "nixos-26-05", "size": "medium" },
+      "machine": { "image": "nixos-26-05", "size": "large" },
       "command": "nixos-rebuild switch --flake ..#nixos-26-05-hermes"
     }
   }
