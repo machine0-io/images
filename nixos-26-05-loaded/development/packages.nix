@@ -36,10 +36,10 @@ let
   # but this derivation is the thing that breaks, so check it here too.
   machine0-cli = pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
     pname = "machine0-cli";
-    version = "1.0.202";
+    version = "1.0.224";
     src = pkgs.fetchurl {
       url = "https://registry.npmjs.org/@machine0/cli/-/cli-${finalAttrs.version}.tgz";
-      hash = "sha256-WxJSw7QPjv/yywUfnr35IqKlRxkZGCr9FUC1GdlCNBc=";
+      hash = "sha256-xEeB9Aer/cSpEpOKc69yUj1+kHVkBavI6a8RG+dzpaM=";
     };
     nativeBuildInputs = [ pkgs.makeWrapper ];
     dontBuild = true;
