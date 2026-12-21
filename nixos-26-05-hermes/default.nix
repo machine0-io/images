@@ -259,19 +259,18 @@ in
     # override for exactly this (`agent-browser --help`).
     environment.AGENT_BROWSER_EXECUTABLE_PATH = "${pkgs.chromium}/bin/chromium";
 
-    # Slack home channel (#finance): where cron results and cross-platform
-    # messages land. Declared here so a freshly built gateway doesn't
-    # greet the first Slack message with "No home channel is set … type
-    # /hermes sethome". A channel ID is not a secret, so it lives in nix
-    # rather than the machine0 profile.
+    # Slack home channel: where cron results and cross-platform messages
+    # land. It is not declared here. SLACK_HOME_CHANNEL and
+    # SLACK_HOME_CHANNEL_NAME are variables of the machine0 profile, and
+    # reach the gateway through environmentFiles above, like the
+    # credentials. Without them a freshly built gateway greets the first
+    # Slack message with "No home channel is set … type /hermes sethome".
     #
-    # This is the source of truth: gateway/config.py's env override replaces
-    # whatever `/hermes sethome` persisted to config.yaml
+    # The profile is the source of truth: gateway/config.py's env override
+    # replaces whatever `/hermes sethome` persisted to config.yaml
     # (platforms.slack.home_channel) on every gateway start, so changing the
-    # home channel means editing this value, not running /sethome.
-    # The bot must be a member of the channel to post there.
-    environment.SLACK_HOME_CHANNEL = "C0BR90F8YAX";
-    environment.SLACK_HOME_CHANNEL_NAME = "finance";
+    # home channel means `machine0 env set` and a profile deploy, not
+    # /sethome. The bot must be a member of the channel to post there.
 
     # The machine0 "hermes" profile's own aggregated MCP endpoint (whatever
     # integrations are attached to that profile — GitHub, custom MCP
