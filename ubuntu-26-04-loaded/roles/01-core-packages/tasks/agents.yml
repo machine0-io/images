@@ -1,88 +1,53 @@
 ---
-- name: Check if Claude Code is already installed at correct version
-  ansible.builtin.shell: |
-    eval "$(mise activate bash)"
-    npm list -g @anthropic-ai/claude-code --depth=0 2>/dev/null | grep -q '@anthropic-ai/claude-code@{{ claude_code_version }}'
-  args:
-    executable: /bin/bash
-  register: claude_check
-  changed_when: false
-  failed_when: false
+# The agent CLIs (claude, codex, machine0) are one npm project: files/agents.
+# Its package-lock.json pins each package and each dependency by hash, and
+# `npm ci` installs exactly that or stops. `npm install -g <name>@<version>`
+# pins the version only: it checks no hash, and it resolves the dependencies
+# on the day of the build.
+#
+# To change a version: edit files/agents/package.json, then run
+# `npm install --package-lock-only --ignore-scripts` in files/agents and
+# commit both files.
+#
+# The commands are on the PATH of the login shell through ~/.zshrc (role
+# 02-shell).
+- name: Create the directory of the agent CLIs
+  ansible.builtin.file:
+    path: "{{ agents_dir }}"
+    state: directory
+    mode: "0755"
 
-- name: Install Claude Code globally via npm
-  ansible.builtin.shell: |
-    eval "$(mise activate bash)"
-    npm install -g @anthropic-ai/claude-code@{{ claude_code_version }}
-  args:
-    executable: /bin/bash
-  register: claude_install
-  changed_when: "'added' in claude_install.stdout"
-  when: claude_check.rc != 0
+- name: Copy the npm project of the agent CLIs
+  ansible.builtin.copy:
+    src: "agents/{{ item }}"
+    dest: "{{ agents_dir }}/{{ item }}"
+    mode: "0644"
+  loop:
+    - package.json
+    - package-lock.json
 
-- name: Verify Claude Code installed version
+# --maxsockets=1: one download at a time. With the default, npm holds several
+# of the large packages in memory at once, and the kernel stops it on the
+# 1 GB builder (seen: out of memory, exit -9).
+- name: Install the agent CLIs from the lockfile
   ansible.builtin.shell: |
     eval "$(mise activate bash)"
-    npm list -g @anthropic-ai/claude-code --depth=0 2>/dev/null | grep -q '@anthropic-ai/claude-code@{{ claude_code_version }}'
+    npm ci --no-audit --no-fund --maxsockets=1
   args:
+    chdir: "{{ agents_dir }}"
     executable: /bin/bash
-  changed_when: false
+  changed_when: true
 
-- name: Check if Codex is already installed at correct version
+- name: Verify that each agent CLI runs
   ansible.builtin.shell: |
-    set -o pipefail
+    set -e
     eval "$(mise activate bash)"
-    npm list -g @openai/codex --depth=0 2>/dev/null | grep -q '@openai/codex@{{ codex_version }}$'
+    "node_modules/.bin/{{ item }}" --version
   args:
+    chdir: "{{ agents_dir }}"
     executable: /bin/bash
-  register: codex_check
-  changed_when: false
-  failed_when: false
-
-- name: Install Codex globally via npm
-  ansible.builtin.shell: |
-    eval "$(mise activate bash)"
-    npm install -g @openai/codex@{{ codex_version }}
-  args:
-    executable: /bin/bash
-  register: codex_install
-  changed_when: "'added' in codex_install.stdout or 'changed' in codex_install.stdout"
-  when: codex_check.rc != 0
-
-- name: Verify Codex installed version
-  ansible.builtin.shell: |
-    set -o pipefail
-    eval "$(mise activate bash)"
-    npm list -g @openai/codex --depth=0 2>/dev/null | grep -q '@openai/codex@{{ codex_version }}$'
-  args:
-    executable: /bin/bash
-  changed_when: false
-
-- name: Check if machine0 CLI is already installed at correct version
-  ansible.builtin.shell: |
-    set -o pipefail
-    eval "$(mise activate bash)"
-    npm list -g @machine0/cli --depth=0 2>/dev/null | grep -q '@machine0/cli@{{ machine0_version }}$'
-  args:
-    executable: /bin/bash
-  register: machine0_check
-  changed_when: false
-  failed_when: false
-
-- name: Install machine0 CLI globally via npm
-  ansible.builtin.shell: |
-    eval "$(mise activate bash)"
-    npm install -g @machine0/cli@{{ machine0_version }}
-  args:
-    executable: /bin/bash
-  register: machine0_install
-  changed_when: "'added' in machine0_install.stdout or 'changed' in machine0_install.stdout"
-  when: machine0_check.rc != 0
-
-- name: Verify machine0 CLI installed version
-  ansible.builtin.shell: |
-    set -o pipefail
-    eval "$(mise activate bash)"
-    npm list -g @machine0/cli --depth=0 2>/dev/null | grep -q '@machine0/cli@{{ machine0_version }}$'
-  args:
-    executable: /bin/bash
+  loop:
+    - claude
+    - codex
+    - machine0
   changed_when: false

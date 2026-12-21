@@ -95,6 +95,10 @@ in
   # is gone and the gateway follows `main` like every other image.
   system.autoUpgrade.flake = "github:machine0-io/images#nixos-26-05-hermes";
 
+  # The gateway makes outgoing connections only (Telegram, Slack, the model,
+  # MCP servers). Do not set machine0.webPorts.enable here: with 80 and 443
+  # open, anything the agent starts on them is on the internet.
+
   services.hermes-agent = {
     enable = true;
 
